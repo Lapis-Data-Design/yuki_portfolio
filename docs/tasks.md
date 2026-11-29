@@ -2,7 +2,7 @@
 
 Open and `[?]` tasks only. `[ ]` = open, `[?]` = proposed but not confirmed in the code — check the code, then mark `[x]` (and move it) or `[ ]`. Finished tasks move word for word to `docs/completed-tasks.md` under the same section number, so a "see section N" reference to done work may point there. Moved into the repo 2026-11-12 from the claude.ai project's `task-list.md`; older text may mention `project-context.md`, `claude/completed-tasks.md` or `context/week-of-*.md` (the archived claude.ai docs; decisions and gotchas are now in `docs/decisions.md` and `docs/gotchas.md`).
 
-**Next up:** merge `public-nav-phones` (public nav on phones, done 2026-11-29; see `docs/completed-tasks.md` section 6), then test the owner overview's fallback palette path (section 6). (The next *decision* is still palette editing model, decision 1.)
+**Next up:** test the owner overview's fallback palette path (section 6), in progress on `fix-active-palette-name` (started 2026-11-29). (The next *decision* is still palette editing model, decision 1.)
 
 ---
 
@@ -38,6 +38,9 @@ All done as of 2026-11-17; see `docs/completed-tasks.md` section 5.
 - [ ] Flesh out the dashboards (added 2026-10-09). The admin overview is still a placeholder (`Roll 00A` heading + one paragraph). The owner overview is built (v1 merged 2026-11-02; its scope and as-built notes are in `docs/completed-tasks.md` section 6), and the owner nav no longer links to the unbuilt `/frames`, `/palettes` and `/projects`. Admin route content is blocked by decision 2, the palette manager by decision 1.
 - [ ] Optional: explain an account lockout on `/login` (added 2026-11-11, from `fix-account-password-throttle`). The wrong current password that locks the account check ends the session, and the account page's gate sends the browser to `/login` before the action's message can show, so the owner lands there with no explanation; the lockout message only appears if they log back in and try again during the lock. A note would need the action to redirect to something like `/login?locked=1` and the login page to read it, which makes `/login` dynamic (it's fully static now).
 - [ ] Test the owner overview's fallback palette path ("Built-in default" when `getActivePaletteName()` returns `null`; added 2026-11-02). The e2e spec covers only the seeded palette.
+  - **Found 2026-11-29:** `getActivePaletteName()` checks `row && normalizeTokens(row)`, but `normalizeTokens` never returns a falsy value (it returns a copy of `FALLBACK_THEME` for bad colors), so any active row's name is returned, even over fallback colors. This goes against the 2026-11-01 decision. `getTheme()` caches a bad row's fallback for `"max"` instead of `"minutes"`. Low risk in practice: the `*_is_hex` check constraints keep bad colors out of `theme_palettes`.
+  - **Plan (2026-11-29), branch `fix-active-palette-name`:** a unit test `lib/theme.test.ts` that mocks `next/cache` and `@/db/client` (no database). `getActivePaletteName`: valid row → name, `"max"`; no row, bad color, query error → `null`, `"minutes"`. `getTheme`: valid row → tokens, `"max"`; bad color → `FALLBACK_THEME`, `"minutes"`. No e2e: showing "Built-in default" would need the shared test branch with no active palette, which breaks the other specs and the prod build's prerender. Fix: `parseTokens(input): ThemeTokens | null` in `lib/theme-tokens.ts` (unit-tested); `normalizeTokens` becomes `parseTokens(input) ?? { ...FALLBACK_THEME }`; both theme reads check `parseTokens`. Also fix the "counld" typo in the error log.
+  - **Commits:** `Add failing tests for the active palette fallback`; `Add failing tests for parseTokens`; `Return no palette name when the active colors are invalid`.
 - [ ] Audit remaining `lib/actions/` files (bio, credits, photos, stop motion) for owner-only gating. (2026-11-17: none of those files exist yet; `lib/actions/` holds only `account.ts`, `auth.ts` and `theme.ts`, all of which call a gate. Do this when the new action files land.)
 - [ ] `/dashboard/admin/**` route content (blocked by decision 2)
 - [ ] Integration test for `activatePalette` (switches the active row; unknown id changes nothing) — it was never exercised, which hid the transaction bug. Note: after the migration it calls `updateTag`, which only works inside a Server Action request, so the test may need to mock `next/cache`.
@@ -68,7 +71,6 @@ All done as of 2026-11-17; see `docs/completed-tasks.md` section 5.
 All five steps done as of 2026-10-18; moved to `docs/completed-tasks.md` section 8.
 
 ### Not sequenced
-- [ ] Merge `public-nav-phones` into `main` (added 2026-11-29; all checks green locally 2026-11-29, confirmed by user). As-built notes in `docs/completed-tasks.md` section 6.
 - [ ] Palette manager UI at `/dashboard/owner/palettes` (blocked by decision 1). Adds the Palettes link back to the owner nav (removed in `owner-overview`, decided 2026-11-01).
 - [ ] Public About page (credits layout depends on decision 3)
 - [ ] Photography detail extras, once real photos exist (deferred 2026-10-18): an overlay over the contact sheet via intercepting routes (`@modal` + `(.)[frameNumber]`, keeping the current page as the direct-load fallback), and whether the slide-projector motion moment lives in photo-to-photo navigation.
