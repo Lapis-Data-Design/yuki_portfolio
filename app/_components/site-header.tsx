@@ -3,7 +3,7 @@ import { PUBLIC_NAV, SITE } from "@/lib/site";
 
 export function SiteHeader() {
     return (
-        <header  className="flex items-center justify-between gap-6">
+        <header  className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <Link
                 href="/"
                 aria-label={`${SITE.name}, home`}
@@ -13,7 +13,7 @@ export function SiteHeader() {
             </Link>
 
             <nav aria-label="Main">
-                <ul className="flex flex-wrap justify-end gap-x-7 gap-y-2 font-sans text-sm">
+                <ul className="flex flex-wrap gap-x-5 gap-y-2 font-sans text-sm sm:justify-end sm:gap-x-7">
                     {PUBLIC_NAV.map((item) => (
                         <li key={item.href}>
                             <Link href={item.href} className="transition-colors hover:text-accent-secondary">
