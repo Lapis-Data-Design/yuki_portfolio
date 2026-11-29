@@ -32,7 +32,39 @@ describe("normalizeTokens", () => {
 
     it("returns a copy, not the shared fallback object", () => {
         expect(normalizeTokens(null)).not.toBe(FALLBACK_THEME);
-    })
+    });
+
+    it("falls back when a color is not a six-digit hex", () => {
+        expect(normalizeTokens({ ...WARM, accentSoft: "#8C5A4" })).toEqual(FALLBACK_THEME);
+    });
+});
+
+describe("parseToken", () => {
+    it("returns a valid palette unchanged", () => {
+        expect(parseTokens(WARM)).toEqual(WARM);
+    });
+
+    it("keeps only the six colors from a full DB row", () => {
+        const row = { id: 1, name: "Darkroom warm", isActive: true, ...WARM };
+        expect(parseTokens(row)).toEqual(WARM);
+    });
+
+    it("returns null for null or undefined input", () => {
+        expect(parseTokens(null)).toBeNull();
+        expect(parseToken(undefined)).toBeNull();
+    });
+
+    it.each(THEME_ROLES)("returns null when %s is missing", (role) => {
+        const { [role]: _omitted, ...rest } = WARM;
+        expect(parseTokens(rest)).toBeNull();
+    });
+
+    it.each(["#8C5A4", "8C5A4E", "#8C5A4G", "rain-slick", 0x8c5a4e])(
+        "returns null for the color %s",
+        (value) => {
+            expect(parseTokens({ ...WARM, accentSoft: value })).toBeNull();
+        },
+    );
 });
 
 describe("isDarkColor", () => {
