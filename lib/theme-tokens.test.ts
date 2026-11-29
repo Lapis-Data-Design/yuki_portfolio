@@ -3,7 +3,7 @@ import {
     FALLBACK_THEME,
     THEME_ROLES,
     isDarkColor,
-    normalizeTokens,
+    parseTokens,
     themeToStyle,
 } from "./theme-tokens";
 
@@ -15,29 +15,6 @@ const WARM = {
     accentTertiary: "#5C6440",
     accentSoft: "#8C5A4E",
 }
-
-describe("normalizeTokens", () => {
-    it("returns a valid palette unchanged", () => {
-        expect(normalizeTokens(WARM)).toEqual(WARM);
-    });
-
-    it("accepts a full DB row and ignores the extra columns", () => {
-        const row = { id: 1, name: "Darkroom warm", isActive: true, ...WARM };
-        expect(normalizeTokens(row)).toEqual(WARM);
-    });
-
-    it("falls back for null input", () => {
-        expect(normalizeTokens(null)).toEqual(FALLBACK_THEME);
-    });
-
-    it("returns a copy, not the shared fallback object", () => {
-        expect(normalizeTokens(null)).not.toBe(FALLBACK_THEME);
-    });
-
-    it("falls back when a color is not a six-digit hex", () => {
-        expect(normalizeTokens({ ...WARM, accentSoft: "#8C5A4" })).toEqual(FALLBACK_THEME);
-    });
-});
 
 describe("parseToken", () => {
     it("returns a valid palette unchanged", () => {
@@ -51,7 +28,7 @@ describe("parseToken", () => {
 
     it("returns null for null or undefined input", () => {
         expect(parseTokens(null)).toBeNull();
-        expect(parseToken(undefined)).toBeNull();
+        expect(parseTokens(undefined)).toBeNull();
     });
 
     it.each(THEME_ROLES)("returns null when %s is missing", (role) => {

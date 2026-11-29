@@ -4,9 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { themePalettes } from "@/db/schema";
-import { FALLBACK_THEME, THEME_CACHE_TAG, normalizeTokens, type ThemeTokens } from "./theme-tokens";
-
-
+import { FALLBACK_THEME, THEME_CACHE_TAG, parseTokens, type ThemeTokens } from "./theme-tokens";
 
 export async function getTheme(): Promise<ThemeTokens> {
     "use cache";
@@ -19,7 +17,7 @@ export async function getTheme(): Promise<ThemeTokens> {
             .where(eq(themePalettes.isActive, true))
             .limit(1);
 
-        const tokens = row ? normalizeTokens(row) : null;
+        const tokens = row ? parseTokens(row) : null;
         if (tokens) {
             cacheLife("max");
             return tokens;
@@ -46,7 +44,7 @@ export async function getActivePaletteName(): Promise<string | null> {
             .where(eq(themePalettes.isActive, true))
             .limit(1);
 
-        if (row && normalizeTokens(row)) {
+        if (row && parseTokens(row)) {
             cacheLife("max");
             return row.name;
         }

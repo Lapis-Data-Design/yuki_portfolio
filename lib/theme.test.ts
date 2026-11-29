@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cacheLife } from "next/cache";
 import { getActivePaletteName, getTheme } from "./theme";
 import { FALLBACK_THEME } from "./theme-tokens";
-import { aC } from "vitest/dist/chunks/reporters.d.BuRON0I0.js";
-import { before } from "node:test";
 import { cache } from "react";
 
 const query = vi.hoisted(() => ({
@@ -78,6 +76,18 @@ describe("getTheme", () => {
         expect(await getTheme()).toEqual({ ...FALLBACK_THEME, accentSoft: "#7E8c94" });
         expect(cacheLife).toHaveBeenCalledWith("max");
     });
+
+    it("falls back briefly when no palette is active", async () => {
+        expect(await getTheme()).toEqual(FALLBACK_THEME);
+        expect(cacheLife).toHaveBeenCalledWith("minutes");
+    });
+
+    it("falls back briefly when the query fails", async () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        query.error = new Error("connection refused");
+        expect(await getTheme()).toEqual(FALLBACK_THEME);
+        expect(cacheLife).toHaveBeenCalledWith("minutes");
+    })
 
     it("falls back briefly when the active palette has an invalid color", async () => {
         query.rows = [BAD_COLOR_ROW];
