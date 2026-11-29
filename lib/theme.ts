@@ -52,7 +52,7 @@ export async function getActivePaletteName(): Promise<string | null> {
         cacheLife("minutes");
         return null;
     } catch (error) {
-        console.error("[theme] counld not read the active palette name:", error);
+        console.error("[theme] could not read the active palette name:", error);
         cacheLife("minutes");
         return null;
     }

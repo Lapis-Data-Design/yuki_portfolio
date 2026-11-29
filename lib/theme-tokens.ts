@@ -48,10 +48,6 @@ export function parseTokens(input: TokenInput): ThemeTokens | null {
     return out;
 }
 
-export function normalizeTokens(input: TokenInput): ThemeTokens {
-    return parseTokens(input) ?? { ...FALLBACK_THEME };
-}
-
 function relativeLuminance(hex: string): number {
     const [r, g, b] = [1, 3, 5].map((i) => {
         const c = parseInt(hex.slice(i, i + 2), 16) / 255;
