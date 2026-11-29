@@ -1,20 +1,12 @@
-import { test, expect, type Locator, type Page } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { TEST_ACCOUNTS } from "../fixtures/accounts";
 import { login } from "../fixtures/auth-actions";
-
-const PHONE = { width: 390, height: 844 };
-const DESKTOP = { width: 1280, height: 800 };
+import { PHONE, DESKTOP, box } from "../fixtures/layout";
 
 const DASHBOARDS = [
   {  name: "owner", account: TEST_ACCOUNTS.dashboardLayoutOwner, url: /\/dashboard\/owner$/ },
   {  name: "admin", account: TEST_ACCOUNTS.dashboardLayoutAdmin, url: /\/dashboard\/admin$/ },
 ] as const;
-
-async function box(locator: Locator) {
-    const b = await locator.boundingBox();
-    if (!b) throw new Error("element has no bounding box (is it hidden?)");
-    return b;
-}
 
 async function navAndMain(page: Page) {
     return {
