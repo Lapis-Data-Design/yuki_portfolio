@@ -51,7 +51,7 @@ Owner-content changes gate with `requireOwnerOrAdmin`; admin-only features with 
 ## Test conventions
 
 - `.test.ts` = Vitest (unit next to the code in `lib/`, integration in `tests/integration/`); `.spec.ts` = Playwright (`tests/e2e/auth`, `dashboard`, `public`).
-- Unit tests touch no database. Integration tests refuse to run unless `NEON_BRANCH=test`, clean `%@example.test` users in `beforeEach` (so the last test's rows stay for inspection), and run one file at a time.
+- Unit tests touch no database. Integration tests refuse to run unless `NEON_BRANCH=test`, clean `%@example.test` users in `beforeEach` (so the last test's rows stay for inspection), and run one file at a time. `activate-palette.integration.test.ts` (2026-11-30) temporarily makes its own "Integration test palette" active, then deletes it and makes "Night City" active again before each test and after the file, since e2e expects "Night City" active and CI doesn't reseed palettes.
 - E2E accounts live in one keyed `TEST_ACCOUNTS` object in `tests/e2e/fixtures/accounts.ts`. Each spec that changes account state gets its own account; a spec that renames an account lists the new address as `changedEmail` so cleanup finds it. Global setup reseeds every run and clears `login_throttle`.
 - Every e2e login comes from one IP, so the whole suite shares one `ip:` counter (limit 20 failures per run).
 - E2E targets: `npm run test:e2e` (dev server on 3000, may reuse a running one) and `npm run test:e2e:prod` (build + start on 3100, never reuses). Stop any running dev server after seeding; `'use cache'` keeps old data in memory.
