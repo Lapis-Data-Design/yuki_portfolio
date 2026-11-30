@@ -6,7 +6,6 @@ import { requireOwnerOrAdmin } from "@/lib/auth";
 import { updateTag } from "next/cache";
 import { activatePalette } from "@/lib/actions/theme";
 import { FALLBACK_THEME, THEME_CACHE_TAG } from "@/lib/theme-tokens";
-import test from "node:test";
 
 vi.mock("@/lib/auth", () => ({ requireOwnerOrAdmin: vi.fn(async () => {}) }));
 
