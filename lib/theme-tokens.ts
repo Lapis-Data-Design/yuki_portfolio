@@ -34,15 +34,15 @@ export const FALLBACK_THEME: ThemeTokens = {
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-export function normalizeTokens(
-    input: Partial<Record<ThemeRole, unknown>> | null | undefined,
-): ThemeTokens {
-    if (!input) return { ...FALLBACK_THEME };
+type TokenInput = Partial<Record<ThemeRole, unknown>> | null | undefined;
+
+export function parseTokens(input: TokenInput): ThemeTokens | null {
+    if (!input) return null;
 
     const out = {} as ThemeTokens;
     for (const role of THEME_ROLES) {
         const value = input[role];
-        if (typeof value !== "string" || !HEX.test(value)) return { ...FALLBACK_THEME};
+        if (typeof value !== "string" || !HEX.test(value)) return null;
         out[role] = value;
     }
     return out;

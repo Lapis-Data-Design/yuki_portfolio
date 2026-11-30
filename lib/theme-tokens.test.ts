@@ -3,7 +3,7 @@ import {
     FALLBACK_THEME,
     THEME_ROLES,
     isDarkColor,
-    normalizeTokens,
+    parseTokens,
     themeToStyle,
 } from "./theme-tokens";
 
@@ -16,23 +16,32 @@ const WARM = {
     accentSoft: "#8C5A4E",
 }
 
-describe("normalizeTokens", () => {
+describe("parseToken", () => {
     it("returns a valid palette unchanged", () => {
-        expect(normalizeTokens(WARM)).toEqual(WARM);
+        expect(parseTokens(WARM)).toEqual(WARM);
     });
 
-    it("accepts a full DB row and ignores the extra columns", () => {
+    it("keeps only the six colors from a full DB row", () => {
         const row = { id: 1, name: "Darkroom warm", isActive: true, ...WARM };
-        expect(normalizeTokens(row)).toEqual(WARM);
+        expect(parseTokens(row)).toEqual(WARM);
     });
 
-    it("falls back for null input", () => {
-        expect(normalizeTokens(null)).toEqual(FALLBACK_THEME);
+    it("returns null for null or undefined input", () => {
+        expect(parseTokens(null)).toBeNull();
+        expect(parseTokens(undefined)).toBeNull();
     });
 
-    it("returns a copy, not the shared fallback object", () => {
-        expect(normalizeTokens(null)).not.toBe(FALLBACK_THEME);
-    })
+    it.each(THEME_ROLES)("returns null when %s is missing", (role) => {
+        const { [role]: _omitted, ...rest } = WARM;
+        expect(parseTokens(rest)).toBeNull();
+    });
+
+    it.each(["#8C5A4", "8C5A4E", "#8C5A4G", "rain-slick", 0x8c5a4e])(
+        "returns null for the color %s",
+        (value) => {
+            expect(parseTokens({ ...WARM, accentSoft: value })).toBeNull();
+        },
+    );
 });
 
 describe("isDarkColor", () => {
